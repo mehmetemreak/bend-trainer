@@ -17,7 +17,9 @@ To resume with Claude, start a session with this repository and say what to chan
 - Keyboard: keys are matched by physical position, so keyboard rows act as harp rows.
 - Sound: synthesized in the browser with Web Audio; no samples.
 - Pitch detection: the YIN method, roughly 150 to 3300 Hz. "On pitch" means within 15 cents of the target.
-- Saved in the browser: harp key, reference A, target, mode, tempo and your pasted pieces.
+- Saved in the browser: harp key, reference A, target, mode, tempo, theme and your pasted pieces.
+- Themes: `data-skin` on the root element (light, dark, sepia, blues). Without it the page follows the viewer's setting.
+- Search and link previews: meta tags in `index.html`; the preview picture is `docs/screenshot.png`.
 - Songs: each line is read as tab, solfège, note names or chords; mostly-word lines become captions. A note counts when heard within 25 cents for 0.18 s. The same note twice needs a new attack.
 
 ## Decisions worth keeping
@@ -38,7 +40,7 @@ In headless Chromium only:
 - A lesson played through by keyboard, and one by fake microphone with a repeated note.
 - Tab, solfège, note-name and chord input.
 - Phone, side-panel and desktop widths, and dark mode.
-- An automated accessibility scan (axe, WCAG 2.1 AA rules) with no findings in both modes. No screen reader has been tried.
+- An automated accessibility scan (axe, WCAG 2.1 AA rules) with no findings in both modes and all themes. No screen reader has been tried.
 
 ## Not tested
 

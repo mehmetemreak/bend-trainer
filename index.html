@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>no F, no A</title>
-<meta name="claude:search" content="A bend trainer and song teacher for a ten-hole diatonic harmonica in any key. Paste harmonica tab, solfège or chords; it plays each line, then waits for every note from your harp through the microphone or from the computer keyboard. Bend practice traces your pitch against the target.">
+<title>no F, no A: harmonica bend trainer</title>
+<meta name="description" content="Free online harmonica trainer for the 10-hole diatonic (blues harp): practise bending notes with a live microphone pitch trace, and learn songs and chord exercises from tabs, solfège or chord names. Any key.">
+<link rel="canonical" href="https://mehmetemreak.github.io/bend-trainer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="no F, no A: harmonica bend trainer">
+<meta property="og:description" content="Free online harmonica trainer for the 10-hole diatonic (blues harp): practise bending notes with a live microphone pitch trace, and learn songs and chord exercises from tabs, solfège or chord names. Any key.">
+<meta property="og:url" content="https://mehmetemreak.github.io/bend-trainer/">
+<meta property="og:image" content="https://mehmetemreak.github.io/bend-trainer/docs/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try { const k = localStorage.getItem('nofnoa.skin'); if (k) document.documentElement.dataset.skin = k; } catch (e) {}</script>
+<meta name="claude:search" content="Free online harmonica trainer for the 10-hole diatonic (blues harp): practise bending notes with a live microphone pitch trace, and learn songs and chord exercises from tabs, solfège or chord names. Any key.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&display=swap" rel="stylesheet">
@@ -23,6 +32,10 @@
   :root:not([data-theme="light"]){--paper:#0e1220;--card:#161c2e;--ink:#e7eaf2;--muted:#9fa8bd;--line:#37415c;--blue:#7599ff;--on-blue:#0b1020;--good:#53d493;--good-soft:#53d4932e;--trace-you:#5b85f0;--trace-good:#22a866;--rec:#ff6b6b;--wood:#4a281b;color-scheme:dark}
 }
 :root[data-theme="dark"]{--paper:#0e1220;--card:#161c2e;--ink:#e7eaf2;--muted:#9fa8bd;--line:#37415c;--blue:#7599ff;--on-blue:#0b1020;--good:#53d493;--good-soft:#53d4932e;--trace-you:#5b85f0;--trace-good:#22a866;--rec:#ff6b6b;--wood:#4a281b;color-scheme:dark}
+:root[data-skin="light"]{--paper:#e7eaee;--card:#f6f7f9;--ink:#14171d;--muted:#4f5664;--line:#b4bbc7;--blue:#1d45d8;--on-blue:#ffffff;--good:#12703f;--good-soft:#12703f26;--rec:#c22f2f;--reed-blue:#1d45d8;--wood:#5c301f;--trace-you:#1d45d8;--trace-good:#12703f;color-scheme:light}
+:root[data-skin="dark"]{--paper:#0e1220;--card:#161c2e;--ink:#e7eaf2;--muted:#9fa8bd;--line:#37415c;--blue:#7599ff;--on-blue:#0b1020;--good:#53d493;--good-soft:#53d49326;--rec:#ff6b6b;--reed-blue:#1d45d8;--wood:#4a281b;--trace-you:#5b85f0;--trace-good:#22a866;color-scheme:dark}
+:root[data-skin="sepia"]{--paper:#ece2d0;--card:#f7f0e3;--ink:#2b2118;--muted:#5a4c3d;--line:#bfae93;--blue:#8a4210;--on-blue:#ffffff;--good:#37651a;--good-soft:#37651a26;--rec:#b3261e;--reed-blue:#8a4210;--wood:#5c301f;--trace-you:#1d45d8;--trace-good:#37651a;color-scheme:light}
+:root[data-skin="blues"]{--paper:#0b1033;--card:#141a47;--ink:#eef0ff;--muted:#adb3e0;--line:#353c7a;--blue:#f2b134;--on-blue:#1c1300;--good:#5fe0a0;--good-soft:#5fe0a026;--rec:#ff7b72;--reed-blue:#2a2f8f;--wood:#3a2216;--trace-you:#c4880f;--trace-good:#23a96b;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font:1rem/1.4 var(--body);overflow-x:hidden;overscroll-behavior:none}
@@ -98,6 +111,7 @@ select:focus-visible,.btn:focus-visible,.cell:focus-visible{outline:3px solid va
 body.songs .why{display:none}
 .keys{display:none}
 footer{font-style:italic;font-size:.875rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+footer a{color:var(--blue)}
 footer b{font:800 1.15rem/1 var(--display);font-style:normal;color:var(--ink);margin-right:4px}
 
 .modes{display:flex}
@@ -241,7 +255,8 @@ body.songs .panel{padding:8px 12px}
   </ul>
   <p class="small touch">hold a cell to play it and make it the target. a reed can also be dragged downward to bend it.</p>
   <p class="small">with the mic on, your own harp draws the line. it stays in your browser: nothing is recorded or sent. it stops listening while this page is making sound. most harps are tuned a little above 440. "match my harp" listens to your 4 blow and sets A from it.</p>
-  <footer><b>tekh</b> v. to make. no past, no future, no imperative.<br>the headline only gives in to a bend you make yourself, on your harp or by dragging a reed.</footer>
+  <p><label class="pick">theme <select id="skin"><option value="">auto</option><option>light</option><option>dark</option><option>sepia</option><option>blues</option></select></label></p>
+  <footer><b>tekh</b> v. to make. no past, no future, no imperative.<br>the headline only gives in to a bend you make yourself, on your harp or by dragging a reed.<br><a href="https://github.com/mehmetemreak/bend-trainer">source, tutorial and notes on GitHub</a></footer>
 </main>
 
 <script>
@@ -902,7 +917,10 @@ const EXAMPLES = {
   'Ode to Joy': 'Ode to Joy (Beethoven)\n5 5 -5 6 6 -5 5 -4\n4 4 -4 5 5 -4 -4 -\n5 5 -5 6 6 -5 5 -4\n4 4 -4 5 -4 4 4 -',
   'Twinkle / Daha dün annemizin': '4 4 6 6 -6 -6 6 -\n-5 -5 5 5 -4 -4 4 -\n6 6 -5 -5 5 5 -4 -\n6 6 -5 -5 5 5 -4 -\n4 4 6 6 -6 -6 6 -\n-5 -5 5 5 -4 -4 4 -',
   'Blues warm-up (bends)': "-2 -3' -4 -3' -2 -\n-2 -2'' -1 -2 -\n-4 -3'' -3' -2 -",
-  'Four chords': 'C G Am F'
+  'Four chords': 'C G Am F',
+  'Chords: C F G7': 'C F G7 C',
+  'Chords: Em Dm G7': 'C Em Dm G7 C',
+  '12-bar blues (cross harp)': 'twelve bars of blues in G, four to a line\nG G G G\n-234 -234 -234 -234\nC C G G\n234 234 -234 -234\nthe D bar uses the bluesy D F A\nD C G G\n-456 234 -234 -234'
 };
 let source = { name: 'Ode to Joy', text: EXAMPLES['Ode to Joy'], asNotes: false };
 let library = {}, cursor = { line: 0, step: 0 }, blip = 0;
@@ -1357,7 +1375,16 @@ $('match').addEventListener('click', matchHarp);
 const measureBar = () => document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
 addEventListener('resize', () => { measureBar(); draw(performance.now()); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(performance.now()));
-new MutationObserver(() => draw(performance.now())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+new MutationObserver(() => draw(performance.now())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
+
+$('skin').value = document.documentElement.dataset.skin || '';
+$('skin').addEventListener('change', e => {
+  const k = e.target.value;
+  if (k) document.documentElement.dataset.skin = k;
+  else delete document.documentElement.dataset.skin;
+  try { if (k) localStorage.setItem('nofnoa.skin', k); else localStorage.removeItem('nofnoa.skin'); } catch (err) {}
+  e.target.blur();
+});
 
 function save() {
   try { localStorage.setItem('nofnoa', JSON.stringify({ harp, a4, target, mode, tempo })); } catch (e) {}

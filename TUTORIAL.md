@@ -38,6 +38,6 @@ Play the bottom octave with both missing notes bent in: `1 −1 2 −2″ −2 �
 
 ## Then, songs
 
-Switch to **songs**. Start with Ode to Joy, which needs no bends. Try the blues warm-up once you have passed Act 4.
+Switch to **songs**. Start with Ode to Joy, which needs no bends. The three chord drills need no bends either. Try the blues warm-up once you have passed Act 4.
 
 Other harp keys use the same holes and moves; only the note names change. On a Turkish Q keyboard, `[` and `]` are the `ğ` and `ü` keys, `;` is `ş`, and `/` is the full-stop key.
