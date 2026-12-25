@@ -21,6 +21,10 @@ Then open <http://localhost:8000>.
 
 Audio is analysed in the browser. Nothing is recorded or sent.
 
+## Your harp
+
+The defaults suit a Hohner Special 20 in C: harp C and A = 443 Hz. Hold it with the hole numbers facing up and hole 1 on the left. Press **match my harp** and blow gently into hole 4: the page sets A from your own reed.
+
 ## Songs
 
 Switch to **songs**, choose a piece or paste your own, and press `Enter`. The page plays a line, then waits for each of your notes, from your harp through the mic or from the keys. After the last line you play the whole piece without the demo.

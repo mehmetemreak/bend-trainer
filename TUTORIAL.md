@@ -4,10 +4,11 @@ Finish line: hold each bend on your own harp for 1.5 seconds, three rounds runni
 
 ## Set up once
 
-1. Open the trainer on a desktop and click the page, so it receives your keys.
-2. Choose your harp's key, stamped on its cover.
-3. Press `Shift` + `M` and allow the mic. If nothing happens, press it again.
-4. Tap `R` to target 4 draw (hole 4, breathing in), then play it. If your harp reads high, raise A; if low, lower it.
+1. Hold the harp with the hole numbers facing up and hole 1 on the left.
+2. Open the trainer on a desktop and click the page, so it receives your keys.
+3. Choose your harp's key, stamped on its cover.
+4. Press `Shift` + `M` and allow the mic. If nothing happens, press it again.
+5. Press **match my harp** and blow gently into hole 4 for two seconds. The page tunes itself to your reed.
 
 ## How a bend works
 

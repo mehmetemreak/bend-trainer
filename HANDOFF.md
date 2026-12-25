@@ -24,7 +24,8 @@ To resume with Claude, start a session with this repository and say what to chan
 
 - The headline crosses out only for a bend you make, by real harp or dragged reed.
 - The mic is ignored while the page makes sound, and for 0.4 s after.
-- A defaults to 442 Hz, since many harmonicas are tuned above 440.
+- A defaults to 443 Hz, the reference players report for Hohner. **match my harp** measures it from 4 blow.
+- The Special 20 uses a compromise temperament, so a few unbent reeds sit some cents off equal temperament. The page does not model this per reed; its tolerances cover it.
 - "No F, no A" is true of holes 1 to 4 only. Holes 5 and 6 draw give them unbent.
 
 ## Tested

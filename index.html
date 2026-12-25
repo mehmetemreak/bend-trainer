@@ -142,7 +142,8 @@ body.songs .panel{padding:8px 12px}
     <div class="tools">
       <div class="modes" role="group" aria-label="what to practise"><button type="button" class="btn" id="m-bends" aria-pressed="true">bends</button><button type="button" class="btn" id="m-songs" aria-pressed="false">songs</button></div>
       <label>harp <select id="key" aria-label="key of your harmonica"></select></label>
-      <label>A = <select id="a4" aria-label="reference pitch in hertz"><option>440</option><option>441</option><option selected>442</option><option>443</option></select></label>
+      <label>A = <select id="a4" aria-label="reference pitch in hertz"><option>440</option><option>441</option><option>442</option><option selected>443</option></select></label>
+      <button type="button" class="btn" id="match">match my harp</button>
       <button type="button" class="btn" id="mic" aria-pressed="false">mic <kbd>⇧M</kbd></button>
     </div>
   </header>
@@ -216,7 +217,7 @@ body.songs .panel{padding:8px 12px}
   <p class="small keys">the chart is laid out like your keyboard: numbers blow, the <kbd>q</kbd> row draws, the <kbd>a</kbd> row bends a half step, the <kbd>z</kbd> row a whole step, and <kbd>⇧</kbd> with the <kbd>z</kbd> row goes a step and a half. holes 8 to 10 bend on the blown reed. hold to play. <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move the target, <kbd>[</kbd> <kbd>]</kbd> change harp, <kbd>esc</kbd> stops everything.</p>
   <p class="small keys songsonly" hidden>in songs, <kbd>enter</kbd> starts or stops the lesson, <kbd>←</kbd> <kbd>→</kbd> step, <kbd>↑</kbd> <kbd>↓</kbd> change line, <kbd>-</kbd> <kbd>=</kbd> set the tempo. answer on your harp with the mic on, or on the keys.</p>
   <p class="small touch">hold a cell to play it and make it the target. a reed can also be dragged downward to bend it.</p>
-  <p class="small">with the mic on, your own harp draws the line. it stays in your browser: nothing is recorded or sent. it stops listening while this page is making sound. most harps are tuned a little above 440, so if your unbent notes read high, raise A.</p>
+  <p class="small">with the mic on, your own harp draws the line. it stays in your browser: nothing is recorded or sent. it stops listening while this page is making sound. most harps are tuned a little above 440. "match my harp" listens to your 4 blow and sets A from it.</p>
   <footer><b>tekh</b> v. to make. no past, no future, no imperative.<br>the headline only gives in to a bend you make yourself, on your harp or by dragging a reed.</footer>
 </main>
 
@@ -248,7 +249,7 @@ const ROWKEYS = [
 const US = {}, CODEMAP = {};
 ['1234567890','qwertyuiop','asdfghjkl;','zxcvbnm,./'].forEach((chars, r) => ROWKEYS[r].forEach((code, h) => { US[code] = chars[h]; CODEMAP[code] = { h, r }; }));
 
-let harp = 5, a4 = 442, target = { h: 1, r: 3 };
+let harp = 5, a4 = 443, matching = null, target = { h: 1, r: 3 };
 let mode = 'bends', song = null, lesson = null, tempo = 70, lastRms = 0;
 const off = () => HARPS[harp][1];
 const name = m => (SHARP_KEYS.includes(HARPS[harp][0]) ? SHARPS : FLATS)[((Math.round(m) % 12) + 12) % 12];
@@ -440,6 +441,7 @@ function paint() {
   });
   $('stamp').textContent = HARPS[harp][0];
   $('key').value = harp;
+  if (![...$('a4').options].some(o => +o.value === a4)) $('a4').add(new Option(String(a4)));
   $('a4').value = a4;
   head();
   describe();
@@ -525,6 +527,7 @@ async function startDrill() {
   }
 }
 function stopAll() {
+  matching = null;
   stopDrill();
   stopLesson();
   say('');
@@ -638,6 +641,7 @@ function step(now) {
     }
     readout(heard, busy);
     if (mic) hear(heard, now);
+    if (matching && mic) measure(heard, now);
   }
   if (drill && drill.phase === 'turn') $('bar').style.width = Math.min(100, (now - drill.t0) / TURN * 100) + '%';
   draw(now);
@@ -1266,6 +1270,35 @@ $('load').addEventListener('click', () => {
   rebuild();
 });
 
+/* tune the page to the harp in your hands: 4 blow is the key note, which makers leave on the reference */
+async function matchHarp() {
+  if (!mic) await toggleMic();
+  if (!mic) return;
+  stopDrill();
+  stopLesson();
+  if (voices.has('drone')) toggleDrone();
+  matching = { got: [], since: performance.now() };
+  say('hold 4 blow, gently, for two seconds.');
+  tick();
+}
+function measure(heard, now) {
+  const want = midi(3, 0);
+  if (heard !== null && Math.abs(heard - want) < 1) matching.got.push(heard - want);
+  if (matching.got.length >= 45) {
+    const middle = [...matching.got].sort((x, y) => x - y)[22];
+    a4 = Math.max(435, Math.min(448, Math.round(a4 * Math.pow(2, middle / 12) * 10) / 10));
+    matching = null;
+    paint();
+    retune();
+    save();
+    say('your harp reads A = ' + a4 + ' Hz. the page is tuned to it now.');
+  } else if (now - matching.since > 12000) {
+    matching = null;
+    say('no steady ' + name(want) + ' heard. press match my harp and try 4 blow again.');
+  }
+}
+$('match').addEventListener('click', matchHarp);
+
 const measureBar = () => document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
 addEventListener('resize', () => { measureBar(); draw(performance.now()); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(performance.now()));
@@ -1277,7 +1310,7 @@ function save() {
 function restore(d) {
   if (!d) return;
   if (HARPS[d.harp]) harp = d.harp;
-  if ([440, 441, 442, 443].includes(d.a4)) a4 = d.a4;
+  if (d.a4 >= 435 && d.a4 <= 448) a4 = d.a4;
   const t = d.target;
   if (t && t.h >= 0 && t.h < 10 && t.r >= 0 && t.r <= maxRow(t.h)) target = { h: t.h, r: t.r };
   (d.made || []).forEach(i => made.add(i));
