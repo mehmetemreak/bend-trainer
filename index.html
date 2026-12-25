@@ -94,6 +94,8 @@ select:focus-visible,.btn:focus-visible,.cell:focus-visible{outline:3px solid va
 #wake{position:absolute;z-index:3;left:50%;top:75px;transform:translate(-50%,-50%);white-space:nowrap;font:800 1.05rem/1 var(--display);padding:8px 18px;border-radius:99px;border:2px solid #fff;background:var(--reed-blue);color:#fff;cursor:pointer;box-shadow:0 2px 8px #0006}
 .nav{display:flex;justify-content:space-between}
 .small{font-size:.92rem;color:var(--muted)}
+.why{font-size:.95rem;color:var(--muted);margin-top:-4px}
+body.songs .why{display:none}
 .keys{display:none}
 footer{font-style:italic;font-size:.875rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 footer b{font:800 1.15rem/1 var(--display);font-style:normal;color:var(--ink);margin-right:4px}
@@ -147,6 +149,7 @@ body.songs .panel{padding:8px 12px}
       <button type="button" class="btn" id="mic" aria-pressed="false">mic <kbd>⇧M</kbd></button>
     </div>
   </header>
+  <p class="why">holes 1 to 4 have no fa and no la of the harp’s own scale (on a C harp, F and A). bend them in and the headline crosses itself out.</p>
 
   <p id="focushint" hidden>click anywhere on this page once, then your keys play it.</p>
 

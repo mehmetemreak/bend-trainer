@@ -9,7 +9,7 @@ The whole thing is one file, `index.html`, with no build step. It loads two font
 
 ## Run it
 
-**On the web:** switch on GitHub Pages (Settings → Pages → Deploy from a branch → `main`, `/ (root)`). The trainer then lives at <https://mehmetemreak.github.io/bend-trainer/>.
+**On the web:** <https://mehmetemreak.github.io/bend-trainer/> (GitHub Pages, from `main`).
 
 **Locally:** the microphone needs `https` or `localhost`.
 

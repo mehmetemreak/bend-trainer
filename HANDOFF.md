@@ -1,11 +1,11 @@
 # Handoff
 
-The trainer works in a headless test browser and has not yet heard a real harmonica.
+Status: closed on 2026-12-25 with one open item, a test on a real harmonica. So far it has only run in a headless test browser.
 
 | Item | Detail |
 | --- | --- |
 | Source | `index.html` in this repository; no build step |
-| Live page | GitHub Pages from `main`, once switched on: <https://mehmetemreak.github.io/bend-trainer/> |
+| Live page | <https://mehmetemreak.github.io/bend-trainer/>, GitHub Pages from `main` |
 | Permission | Microphone, asked on first use; audio stays in the browser |
 | Other copy | A private claude.ai version also exists. The two do not sync, so treat this repository as the source |
 
@@ -42,11 +42,11 @@ In headless Chromium only:
 ## Not tested
 
 - A real harmonica in a real room, including whether tongued repeats are heard as two notes.
-- The GitHub Pages copy and its microphone prompt.
+- The microphone prompt on the live page.
 - A Turkish keyboard, Safari, or a real thumb on a phone.
 
 ## Next, in order
 
-1. **Real-harp test.** First step: switch to songs, press `Shift` + `M`, then `Enter`, and play line 1 of Ode to Joy.
+1. **Real-harp test.** First step: press **match my harp** and blow hole 4, then switch to songs, press `Enter` and play line 1 of Ode to Joy. Further changes should come out of this test.
 2. **Fix what it shows.** First step: say "jumps", "silent" or "reads high".
 3. **Optional, a looser window.** First step: ask for ±25 cents while you are still learning.
