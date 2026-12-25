@@ -38,6 +38,7 @@ In headless Chromium only:
 - A lesson played through by keyboard, and one by fake microphone with a repeated note.
 - Tab, solfège, note-name and chord input.
 - Phone, side-panel and desktop widths, and dark mode.
+- An automated accessibility scan (axe, WCAG 2.1 AA rules) with no findings in both modes. No screen reader has been tried.
 
 ## Not tested
 
