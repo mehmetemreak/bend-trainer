@@ -1,6 +1,6 @@
 # bend-trainer
 
-A bend trainer for the ten-hole diatonic harmonica. Your computer keyboard plays the reeds and their bends, and your microphone shows how close your own harp gets.
+A bend trainer and song teacher for the ten-hole diatonic harmonica. Your computer keyboard plays the reeds and their bends, and your microphone hears your own harp.
 
 - [Tutorial](TUTORIAL.md): five acts and a boss fight.
 - [Handoff](HANDOFF.md): how it is built, what is tested and what is next.
@@ -20,6 +20,26 @@ python3 -m http.server 8000
 Then open <http://localhost:8000>.
 
 Audio is analysed in the browser. Nothing is recorded or sent.
+
+## Songs
+
+Switch to **songs**, choose a piece or paste your own, and press `Enter`. The page plays a line, then waits for each of your notes, from your harp through the mic or from the keys. After the last line you play the whole piece without the demo.
+
+Paste one phrase per line:
+
+| You have | Example |
+| --- | --- |
+| Tab | `4 -4 5 -3''` |
+| Solfège | `do re mi fa sol` |
+| Note names | `E4 D4 C4`, or tick "letters are notes" |
+| Chords | `C G Am F` |
+
+- In tab a bare number blows and `-` draws. `'` bends a half step, `''` a whole step. A lone `-` holds the note before it.
+- Tab carries no rhythm, so every note is one beat.
+- Chord names above a tab line are shown over its notes. Chords alone are taught as neighbouring holes, or note by note where the harp has no such chord.
+- For named notes and chords the page says when another harp would need fewer bends.
+
+In songs, `←` `→` step, `↑` `↓` change line, and `-` `=` set the tempo.
 
 ## Controls
 

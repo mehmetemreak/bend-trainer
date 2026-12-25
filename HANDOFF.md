@@ -17,7 +17,8 @@ To resume with Claude, start a session with this repository and say what to chan
 - Keyboard: keys are matched by physical position, so keyboard rows act as harp rows.
 - Sound: synthesized in the browser with Web Audio; no samples.
 - Pitch detection: the YIN method, roughly 150 to 3300 Hz. "On pitch" means within 15 cents of the target.
-- Saved in the browser: harp key, reference A and target.
+- Saved in the browser: harp key, reference A, target, mode, tempo and your pasted pieces.
+- Songs: each line is read as tab, solfège, note names or chords; mostly-word lines become captions. A note counts when heard within 25 cents for 0.18 s. The same note twice needs a new attack.
 
 ## Decisions worth keeping
 
@@ -33,16 +34,18 @@ In headless Chromium only:
 - Spot-checked keys sound at the right pitch.
 - A synthetic F through a fake microphone was heard and timed.
 - Dragging a reed reaches F and A.
+- A lesson played through by keyboard, and one by fake microphone with a repeated note.
+- Tab, solfège, note-name and chord input.
 - Phone, side-panel and desktop widths, and dark mode.
 
 ## Not tested
 
-- A real harmonica in a real room.
+- A real harmonica in a real room, including whether tongued repeats are heard as two notes.
 - The GitHub Pages copy and its microphone prompt.
 - A Turkish keyboard, Safari, or a real thumb on a phone.
 
 ## Next, in order
 
-1. **Real-harp test.** First step: press `Shift` + `M`, tap `R`, hold 4 draw on your harp, and watch whether the line stays steady.
+1. **Real-harp test.** First step: switch to songs, press `Shift` + `M`, then `Enter`, and play line 1 of Ode to Joy.
 2. **Fix what it shows.** First step: say "jumps", "silent" or "reads high".
 3. **Optional, a looser window.** First step: ask for ±25 cents while you are still learning.

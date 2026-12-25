@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>no F, no A</title>
-<meta name="claude:search" content="A bend trainer for a ten-hole diatonic harmonica in any key. Rows of the computer keyboard play the reeds and their bends, a reference note can drone or loop for call and response, and the microphone can trace how close your own harp gets to the target pitch.">
+<meta name="claude:search" content="A bend trainer and song teacher for a ten-hole diatonic harmonica in any key. Paste harmonica tab, solfège or chords; it plays each line, then waits for every note from your harp through the microphone or from the computer keyboard. Bend practice traces your pitch against the target.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&display=swap" rel="stylesheet">
@@ -98,6 +98,32 @@ select:focus-visible,.btn:focus-visible,.cell:focus-visible{outline:3px solid va
 footer{font-style:italic;font-size:.875rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 footer b{font:800 1.15rem/1 var(--display);font-style:normal;color:var(--ink);margin-right:4px}
 
+.modes{display:flex;gap:4px}
+.pick{display:flex;align-items:center;gap:6px;font:500 1rem var(--display);color:var(--muted)}
+#editor{display:flex;flex-direction:column;gap:8px}
+textarea,#songname{font:500 1rem/1.5 ui-monospace,Menlo,monospace;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{width:100%;resize:vertical}
+#songname{width:11em;font-family:var(--body)}
+#lines{position:relative;max-height:122px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.ln{display:flex;gap:8px;padding:3px 6px;border:1px solid transparent;border-radius:8px}
+.ln.cur{border-color:var(--blue)}
+.num{width:1.3em;flex:none;font:800 1.1rem/2 var(--display);color:var(--muted)}
+.ln.done .num{color:var(--good)}
+.cap{font-style:italic;font-size:.9rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:2.7em;padding:2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);cursor:pointer;font:800 1.15rem/1.15 var(--display)}
+.chip small{font:500 .75rem/1.1 var(--display);color:var(--muted)}
+.chip em{font:800 .75rem/1.1 var(--display);font-style:normal;color:var(--blue)}
+.chip.now{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.chip.now small,.chip.now em{color:var(--on-blue)}
+body.songs #trace{height:84px}
+body.songs #drone{display:none}
+body.songs main{gap:8px}
+body.songs .panel{padding:8px 12px}
+.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#tempo{width:110px}
+.cell.cue{outline:3px dashed var(--blue);outline-offset:-6px}
+.reed.cue{outline-color:var(--reed-blue)}
 @media (hover:hover) and (pointer:fine){.keys{display:block}.touch{display:none}}
 @media (pointer:coarse){.btn kbd{display:none}.cell kbd{display:none}}
 /* all ten holes at once wherever there is room for them */
@@ -114,6 +140,7 @@ footer b{font:800 1.15rem/1 var(--display);font-style:normal;color:var(--ink);ma
   <header>
     <h1><span class="no" id="no0">no</span> <span class="deg" id="deg0">F</span>, <span class="no" id="no1">no</span> <span class="deg" id="deg1">A</span></h1>
     <div class="tools">
+      <div class="modes" role="group" aria-label="what to practise"><button type="button" class="btn" id="m-bends" aria-pressed="true">bends</button><button type="button" class="btn" id="m-songs" aria-pressed="false">songs</button></div>
       <label>harp <select id="key" aria-label="key of your harmonica"></select></label>
       <label>A = <select id="a4" aria-label="reference pitch in hertz"><option>440</option><option>441</option><option selected>442</option><option>443</option></select></label>
       <button type="button" class="btn" id="mic" aria-pressed="false">mic <kbd>⇧M</kbd></button>
@@ -121,6 +148,24 @@ footer b{font:800 1.15rem/1 var(--display);font-style:normal;color:var(--ink);ma
   </header>
 
   <p id="focushint" hidden>click anywhere on this page once, then your keys play it.</p>
+
+  <section class="panel" id="songbox" aria-label="piece" hidden>
+    <div class="controls">
+      <label class="pick">piece <select id="saved"></select></label>
+      <button type="button" class="btn" id="edit">paste your own</button>
+    </div>
+    <div id="editor" hidden>
+      <textarea id="tab" rows="5" spellcheck="false" aria-label="tab, solfège or chords, one phrase per line" placeholder="one phrase per line.&#10;tab: 4 -4 5 -3''&#10;solfège: do re mi fa&#10;chords: C G Am F"></textarea>
+      <div class="controls">
+        <input id="songname" aria-label="name of the piece" placeholder="name">
+        <label class="pick"><input type="checkbox" id="asnotes"> letters are notes, not chords</label>
+        <button type="button" class="btn" id="load">make the lesson</button>
+      </div>
+      <p class="small">in tab a bare number blows and − draws. ' bends a half step, '' a whole step. several digits (123) sound together. a lone - holds the note before it.</p>
+    </div>
+    <div id="lines"></div>
+    <p class="small" id="songnote" aria-live="polite"></p>
+  </section>
 
   <section class="panel" aria-label="practice">
     <div class="top">
@@ -133,6 +178,12 @@ footer b{font:800 1.15rem/1 var(--display);font-style:normal;color:var(--ink);ma
       <button type="button" class="btn" id="drone" aria-pressed="false">drone <kbd>space</kbd></button>
       <button type="button" class="btn" id="loop" aria-pressed="false">listen, your turn <kbd>enter</kbd></button>
       <p id="say" aria-live="polite"></p>
+    </div>
+    <div class="controls" id="songctl" hidden>
+      <button type="button" class="btn" id="teach" aria-pressed="false">teach me <kbd>enter</kbd></button>
+      <button type="button" class="btn" id="hearline">hear this line</button>
+      <button type="button" class="btn" id="hearall">hear it all</button>
+      <label class="pick">tempo <input type="range" id="tempo" min="40" max="160" step="5"> <span id="bpm"></span></label>
     </div>
   </section>
 
@@ -163,6 +214,7 @@ footer b{font:800 1.15rem/1 var(--display);font-style:normal;color:var(--ink);ma
   </div>
 
   <p class="small keys">the chart is laid out like your keyboard: numbers blow, the <kbd>q</kbd> row draws, the <kbd>a</kbd> row bends a half step, the <kbd>z</kbd> row a whole step, and <kbd>⇧</kbd> with the <kbd>z</kbd> row goes a step and a half. holes 8 to 10 bend on the blown reed. hold to play. <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move the target, <kbd>[</kbd> <kbd>]</kbd> change harp, <kbd>esc</kbd> stops everything.</p>
+  <p class="small keys songsonly" hidden>in songs, <kbd>enter</kbd> starts or stops the lesson, <kbd>←</kbd> <kbd>→</kbd> step, <kbd>↑</kbd> <kbd>↓</kbd> change line, <kbd>-</kbd> <kbd>=</kbd> set the tempo. answer on your harp with the mic on, or on the keys.</p>
   <p class="small touch">hold a cell to play it and make it the target. a reed can also be dragged downward to bend it.</p>
   <p class="small">with the mic on, your own harp draws the line. it stays in your browser: nothing is recorded or sent. it stops listening while this page is making sound. most harps are tuned a little above 440, so if your unbent notes read high, raise A.</p>
   <footer><b>tekh</b> v. to make. no past, no future, no imperative.<br>the headline only gives in to a bend you make yourself, on your harp or by dragging a reed.</footer>
@@ -197,6 +249,7 @@ const US = {}, CODEMAP = {};
 ['1234567890','qwertyuiop','asdfghjkl;','zxcvbnm,./'].forEach((chars, r) => ROWKEYS[r].forEach((code, h) => { US[code] = chars[h]; CODEMAP[code] = { h, r }; }));
 
 let harp = 5, a4 = 442, target = { h: 1, r: 3 };
+let mode = 'bends', song = null, lesson = null, tempo = 70, lastRms = 0;
 const off = () => HARPS[harp][1];
 const name = m => (SHARP_KEYS.includes(HARPS[harp][0]) ? SHARPS : FLATS)[((Math.round(m) % 12) + 12) % 12];
 const base = (h, reed) => (reed === 'blow' ? BLOW : DRAW)[h] + off();
@@ -316,6 +369,7 @@ function play(key, h, r, ref, startAt) {
   voices.set(key, v);
   v.cell.classList.add('on');
   tick();
+  if (key[0] === 'k' || key[0] === 'p') played();
   return v;
 }
 function unlight(cell) {
@@ -344,6 +398,7 @@ function setBend(v, raw) {
   v.snd.set(v.midi, v.bend);
   v.cell.style.setProperty('--bend', v.bend.toFixed(2));
   v.cell.querySelector('.n').textContent = name(v.midi);
+  played();
 }
 
 /* ---------- target ---------- */
@@ -372,7 +427,7 @@ function select(h, r) {
   draw(performance.now());
 }
 /* while a drone or a loop is running, playing a note does not steal the target */
-const pick = (h, r) => { if (!voices.has('drone') && !drill) select(h, r); };
+const pick = (h, r) => { if (!voices.has('drone') && !drill && !lesson) select(h, r); };
 
 function paint() {
   document.querySelectorAll('.cell').forEach(c => {
@@ -410,6 +465,7 @@ function setHarp(i) {
   made.clear();
   history.length = 0;
   paint();
+  if (song) rebuild();
   retune();
   if (drill) startDrill();
   save();
@@ -421,7 +477,7 @@ let drill = null;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function toggleDrone() {
   if (voices.has('drone')) release('drone');
-  else { stopDrill(); claimSpeaker(); play('drone', target.h, target.r, true); }
+  else { stopDrill(); stopLesson(); claimSpeaker(); play('drone', target.h, target.r, true); }
   $('drone').setAttribute('aria-pressed', voices.has('drone'));
 }
 function stopDrill() {
@@ -470,6 +526,8 @@ async function startDrill() {
 }
 function stopAll() {
   stopDrill();
+  stopLesson();
+  say('');
   [...voices.keys()].forEach(release);
   $('drone').setAttribute('aria-pressed', 'false');
 }
@@ -537,6 +595,9 @@ function pitch(buf, rate) {
 }
 function listen() {
   mic.analyser.getFloatTimeDomainData(samples);
+  let energy = 0;
+  for (let i = 0; i < 2048; i++) energy += samples[i] * samples[i];
+  lastRms = Math.sqrt(energy / 2048);
   const f = pitch(samples, ac.sampleRate);
   if (!f) { recent.length = 0; return null; }
   recent.push(69 + 12 * Math.log2(f / a4));
@@ -576,6 +637,7 @@ function step(now) {
       } else drill.since = 0;
     }
     readout(heard, busy);
+    if (mic) hear(heard, now);
   }
   if (drill && drill.phase === 'turn') $('bar').style.width = Math.min(100, (now - drill.t0) / TURN * 100) + '%';
   draw(now);
@@ -695,6 +757,7 @@ function arrow(code) {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const el = e.target, code = e.code;
+  if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return;
   if (el.tagName === 'SELECT') { if (!CODEMAP[code]) return; el.blur(); }
   const onCell = el.classList && el.classList.contains('cell');
   if (el.tagName === 'BUTTON' && !onCell && (code === 'Space' || code === 'Enter')) return;
@@ -708,11 +771,16 @@ addEventListener('keydown', e => {
     return;
   }
   if (code === 'Space') { e.preventDefault(); if (!e.repeat) toggleDrone(); return; }
-  if (code === 'Enter') { e.preventDefault(); if (!e.repeat) { if (drill) stopDrill(); else startDrill(); tick(); } return; }
+  if (code === 'Enter') { e.preventDefault(); if (!e.repeat) { if (mode === 'songs') teach(); else if (drill) stopDrill(); else startDrill(); tick(); } return; }
   if (code === 'Escape') { stopAll(); return; }
   if (e.shiftKey && code === 'KeyM') { e.preventDefault(); if (!e.repeat) toggleMic(); return; }
   if (code === 'BracketLeft' || code === 'BracketRight') { e.preventDefault(); setHarp(harp + (code === 'BracketRight' ? 1 : -1)); return; }
-  if (code.startsWith('Arrow')) { e.preventDefault(); arrow(code); return; }
+  if (code.startsWith('Arrow')) {
+    e.preventDefault();
+    if (mode === 'songs' && ![...voices].some(([k, v]) => k[0] === 'k' && v.max)) walk(code); else arrow(code);
+    return;
+  }
+  if (mode === 'songs' && (code === 'Minus' || code === 'Equal')) { e.preventDefault(); setTempo(tempo + (code === 'Equal' ? 5 : -5)); return; }
   const hit = CODEMAP[code];
   if (!hit) return;
   e.preventDefault();
@@ -763,13 +831,448 @@ addEventListener('pointerdown', () => { window.focus(); setTimeout(focusHint, 0)
 addEventListener('blur', () => { [...voices.keys()].filter(k => k[0] === 'k' || k[0] === 'p').forEach(release); focusHint(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); });
 
+/* ---------- songs: paste a piece, hear a line, then the page waits for each of your notes ---------- */
+const SOLFEGE = { do:0, re:2, mi:4, fa:5, sol:7, so:7, la:9, si:11, ti:11 };
+const LETTER = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+const SHAPES = { '':[0,4,7], maj:[0,4,7], m:[0,3,7], min:[0,3,7], '5':[0,7], '6':[0,4,7,9], '7':[0,4,7,10], '9':[0,4,7,10], maj7:[0,4,7,11], m7:[0,3,7,10], m7b5:[0,3,6,10], dim:[0,3,6], aug:[0,4,8], sus2:[0,2,7], sus4:[0,5,7], add9:[0,4,7,2] };
+const RE_TAB = /^([+\-−])?(\d{1,4})(d)?('{1,3}|’{1,3}|′{1,3}|"|”|″|b{1,3})?$/;
+const RE_SOL = /^(do|re|mi|fa|sol|so|la|si|ti)([#♯b♭])?([1-7])?$/i;
+const RE_CHORD = /^([A-G])([#♯b♭])?(maj7|maj|min|m7b5|m7|m|7|dim|aug|sus2|sus4|add9|6|9|5)?(\/[A-G][#♯b♭]?)?$/;
+const RE_NOTE = /^([A-G])([#♯b♭])?([1-7])?$/;
+const accidental = s => !s ? 0 : (s === '#' || s === '♯') ? 1 : -1;
+const mod = n => ((n % 12) + 12) % 12;
+const EXAMPLES = {
+  'Ode to Joy': 'Ode to Joy (Beethoven)\n5 5 -5 6 6 -5 5 -4\n4 4 -4 5 5 -4 -4 -\n5 5 -5 6 6 -5 5 -4\n4 4 -4 5 -4 4 4 -',
+  'Twinkle / Daha dün annemizin': '4 4 6 6 -6 -6 6 -\n-5 -5 5 5 -4 -4 4 -\n6 6 -5 -5 5 5 -4 -\n6 6 -5 -5 5 5 -4 -\n4 4 6 6 -6 -6 6 -\n-5 -5 5 5 -4 -4 4 -',
+  'Blues warm-up (bends)': "-2 -3' -4 -3' -2 -\n-2 -2'' -1 -2 -\n-4 -3'' -3' -2 -",
+  'Four chords': 'C G Am F'
+};
+let source = { name: 'Ode to Joy', text: EXAMPLES['Ode to Joy'], asNotes: false };
+let library = {}, cursor = { line: 0, step: 0 }, blip = 0;
+const say = text => { $('say').textContent = text; };
+
+function readToken(raw, asNotes) {
+  const t = raw.replace(/[()\[\]]/g, '');
+  if (!t || t === '|' || t === '/') return { kind: 'bar' };
+  if (t === '-' || t === '–' || t === '~') return { kind: 'hold' };
+  if (t === '.' || t === '_') return { kind: 'rest' };
+  let m;
+  if ((m = t.match(RE_TAB))) return { kind: 'tab', draw: m[1] === '-' || m[1] === '−' || !!m[3], digits: m[2], bends: !m[4] ? 0 : /["”″]/.test(m[4]) ? 2 : m[4].length, raw: t };
+  if ((m = t.match(RE_SOL))) return { kind: 'note', pc: mod(SOLFEGE[m[1].toLowerCase()] + accidental(m[2])), octave: m[3] ? +m[3] : null, raw: t };
+  const note = t.match(RE_NOTE), chord = t.match(RE_CHORD);
+  if (note && (asNotes || (!chord && note[3]))) return { kind: 'note', pc: mod(LETTER[note[1]] + accidental(note[2])), octave: note[3] ? +note[3] : null, raw: t };
+  if (chord) return { kind: 'chord', root: mod(LETTER[chord[1]] + accidental(chord[2])), quality: chord[3] || '', raw: t };
+  return { kind: 'word', raw };
+}
+const effort = c => depthOf(c.r) * 10 + (c.r > 1 && reedOf(c.h, c.r) === 'blow' ? 8 : 0);
+function everyCell() {
+  const list = [];
+  for (let h = 0; h < 10; h++) for (let r = 0; r <= maxRow(h); r++) list.push({ h, r, m: midi(h, r) });
+  return list;
+}
+function tabCells(tok) {
+  const reed = tok.draw ? 'draw' : 'blow', cells = [];
+  for (let i = 0; i < tok.digits.length; i++) {
+    let hole = +tok.digits[i];
+    if (tok.digits[i] === '1' && tok.digits[i + 1] === '0') { hole = 10; i++; }
+    if (!hole || tok.bends > MAXB[reed][hole - 1]) return null;
+    cells.push({ h: hole - 1, r: tok.bends ? 1 + tok.bends : tok.draw ? 1 : 0 });
+  }
+  return cells;
+}
+/* a named note goes to the nearest place on the harp, avoiding bends where it can */
+function placeNote(pc, octave, near) {
+  let best = null, cost = Infinity;
+  for (const c of everyCell()) {
+    if (mod(c.m) !== pc || (octave !== null && Math.floor(c.m / 12) - 1 !== octave)) continue;
+    const price = Math.abs(c.m - near) + effort(c) + (c.r === 1 ? 0.2 : 0);
+    if (price < cost) { best = c; cost = price; }
+  }
+  return best;
+}
+/* a chord is neighbouring holes on one breath if the harp has them, otherwise its notes one by one */
+function chordNotes(tok) {
+  const tones = SHAPES[tok.quality].map(i => mod(tok.root + i));
+  let best = null, score = -Infinity;
+  for (const r of [0, 1]) for (let i = 0; i < 9; i++) {
+    const run = [];
+    for (let j = i; j < Math.min(10, i + tones.length); j++) {
+      if (!tones.includes(mod(midi(j, r)))) break;
+      run.push({ h: j, r });
+      const pcs = new Set(run.map(c => mod(midi(c.h, c.r))));
+      if (pcs.size < 2 || !pcs.has(tok.root)) continue;
+      const s = pcs.size * 3 + (pcs.has(tok.root) ? 4 : 0) + (pcs.has(tones[1]) ? 2 : 0) + (mod(midi(i, r)) === tok.root ? 1 : 0) - i * 0.3;
+      if (s > score) { score = s; best = [...run]; }
+    }
+  }
+  if (best) return { together: best };
+  const all = everyCell();
+  let arpeggio = null, cost = Infinity;
+  for (let start = 55 + off(); start <= 90 + off(); start++) {
+    if (mod(start) !== tok.root) continue;
+    const cells = tones.slice(0, 3).map(pc => all.filter(c => c.m === start + mod(pc - tok.root)).sort((a, b) => depthOf(a.r) - depthOf(b.r))[0]);
+    if (cells.some(c => !c)) continue;
+    const price = cells.reduce((sum, c) => sum + effort(c) + (c.h > 6 ? 6 : 0), 0) + Math.abs(start - 67 - off());
+    if (price < cost) { cost = price; arpeggio = cells; }
+  }
+  return arpeggio ? { apart: arpeggio } : null;
+}
+function parseSong(text, asNotes) {
+  const rows = text.split('\n').map(line => {
+    const raw = line.trim().split(/[\s,]+/).filter(Boolean);
+    let toks = raw.map(t => readToken(t, asNotes));
+    if (toks.some(t => t.kind === 'note' && t.octave !== null && /^[A-G]/.test(t.raw))) toks = raw.map(t => readToken(t, true));
+    const words = toks.filter(t => t.kind === 'word').length;
+    /* a line that is mostly words is a lyric or a title, even if "mi" or "A" hides in it */
+    const type = !toks.length ? 'blank' : words > toks.length * 0.2 ? 'words'
+      : toks.some(t => t.kind === 'tab' || t.kind === 'note') ? 'melody'
+      : toks.some(t => t.kind === 'chord') ? 'chords' : 'blank';
+    return { line: line.trim(), toks, type };
+  });
+  const lines = [], bad = [];
+  let caption = [], pending = null, near = 76 + off();
+  rows.forEach((row, i) => {
+    if (row.type === 'words') { caption.push(row.line); return; }
+    if (row.type === 'blank') return;
+    if (row.type === 'chords') {
+      const next = rows.slice(i + 1).find(x => x.type === 'melody' || x.type === 'chords');
+      if (next && next.type === 'melody') { pending = row.toks.filter(t => t.kind === 'chord').map(t => t.raw); return; }
+    }
+    const steps = [];
+    let chord = '';
+    for (const t of row.toks) {
+      if (t.kind === 'chord') {
+        if (row.type === 'melody') { chord = t.raw; continue; }
+        const got = chordNotes(t);
+        if (!got) bad.push(t.raw);
+        else if (got.together) steps.push({ cells: got.together, chord: t.raw, beats: 2 });
+        else got.apart.forEach(c => steps.push({ cells: [c], chord: t.raw, beats: 1 }));
+      } else if (t.kind === 'tab') {
+        const cells = tabCells(t);
+        if (!cells) { bad.push(t.raw); continue; }
+        steps.push({ cells, chord, beats: 1 }); chord = '';
+      } else if (t.kind === 'note') {
+        const c = placeNote(t.pc, t.octave, near);
+        if (!c) { bad.push(t.raw); continue; }
+        near = c.m;
+        steps.push({ cells: [c], chord, beats: 1 }); chord = '';
+      } else if (t.kind === 'hold' && steps.length) steps[steps.length - 1].beats++;
+      else if (t.kind === 'rest') steps.push({ cells: [], chord: '', beats: 1, rest: true });
+    }
+    if (!steps.some(s => !s.rest)) return;
+    if (chord) { const last = steps[steps.length - 1]; last.chord = last.chord ? last.chord + ' ' + chord : chord; }
+    if (pending) {
+      const sung = steps.filter(s => !s.rest);
+      pending.forEach((c, k) => { const s = sung[Math.floor(k * sung.length / pending.length)]; if (s && !s.chord) s.chord = c; });
+      pending = null;
+    }
+    lines.push({ steps, caption: caption.join(' · '), done: false });
+    caption = [];
+  });
+  return { lines, bad };
+}
+/* for named notes and chords, another harp may need far fewer bends */
+function suggest(text, asNotes) {
+  if (text.split(/[\s,]+/).some(t => readToken(t, asNotes).kind === 'tab')) return '';
+  const count = () => {
+    const { lines, bad } = parseSong(text, asNotes);
+    let bends = 0;
+    lines.forEach(l => l.steps.forEach(s => s.cells.forEach(c => { if (depthOf(c.r)) bends++; })));
+    return { bends, score: bends + bad.length * 10 };
+  };
+  const mine = harp, here = count();
+  let best = mine, low = here;
+  for (let i = 0; i < HARPS.length; i++) {
+    harp = i;
+    const there = count();
+    if (there.score < low.score) { low = there; best = i; }
+  }
+  harp = mine;
+  return here.score - low.score >= 2 ? 'on your ' + HARPS[mine][0] + ' harp this takes ' + here.bends + ' bends. ' + (/^[AEF]/.test(HARPS[best][0]) ? 'an ' : 'a ') + HARPS[best][0] + ' harp takes ' + low.bends + '.' : '';
+}
+
+const stepLabel = s => s.rest ? '·' : (reedOf(s.cells[0].h, s.cells[0].r) === 'draw' ? '−' : '') + s.cells.map(c => c.h + 1).join('') + ['', '′', '″', '‴'][depthOf(s.cells[0].r)];
+const stepNotes = s => s.rest ? 'rest' : s.cells.map(c => name(midi(c.h, c.r))).join(' ');
+
+function renderSong() {
+  const box = $('lines');
+  box.textContent = '';
+  if (!song) return;
+  song.lines.forEach((ln, i) => {
+    const row = document.createElement('div');
+    row.className = 'ln' + (i === cursor.line ? ' cur' : '') + (ln.done ? ' done' : '');
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = ln.done ? '✓' : i + 1;
+    const body = document.createElement('div');
+    if (ln.caption) { const p = document.createElement('p'); p.className = 'cap'; p.textContent = ln.caption; body.append(p); }
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    ln.steps.forEach((s, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (i === cursor.line && k === cursor.step ? ' now' : '');
+      if (s.chord) { const em = document.createElement('em'); em.textContent = s.chord; b.append(em); }
+      b.append(stepLabel(s));
+      const small = document.createElement('small');
+      small.textContent = stepNotes(s);
+      b.append(small);
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => {
+        stopLesson();
+        at(i, k);
+        const mine = ++blip;
+        s.cells.forEach((c, n) => play('song' + n, c.h, c.r, s.cells.length === 1));
+        setTimeout(() => { if (mine === blip && !lesson) hush(); }, 500);
+      });
+      chips.append(b);
+    });
+    body.append(chips);
+    row.append(num, body);
+    box.append(row);
+  });
+  const cur = box.querySelector('.ln.cur');
+  if (cur) box.scrollTop = cur.offsetTop - 4;
+}
+/* point at a step: the list, the harp and the pitch trace all follow */
+function at(line, step) {
+  cursor = { line, step };
+  renderSong();
+  document.querySelectorAll('.cell.cue').forEach(c => c.classList.remove('cue'));
+  const s = song.lines[line] && song.lines[line].steps[step];
+  if (!s || s.rest) return;
+  s.cells.forEach(c => cellAt(c.h, c.r).classList.add('cue'));
+  select(s.cells[0].h, s.cells[0].r);
+  const view = $('scroller'), cell = cellAt(s.cells[0].h, s.cells[0].r);
+  const x = cell.getBoundingClientRect().left - view.getBoundingClientRect().left + view.scrollLeft;
+  if (x < view.scrollLeft || x + cell.offsetWidth > view.scrollLeft + view.clientWidth) view.scrollTo({ left: x - view.clientWidth / 3, behavior: 'smooth' });
+}
+
+const hush = () => [0, 1, 2, 3].forEach(n => release('song' + n));
+function stopLesson() {
+  const me = lesson;
+  if (!me) return;
+  lesson = null;
+  $('teach').setAttribute('aria-pressed', 'false');
+  hush();
+  if (me.resolve) me.resolve(false);
+}
+function begin() {
+  stopDrill();
+  if (voices.has('drone')) toggleDrone();
+  stopLesson();
+  lesson = { since: 0, armed: true, peak: 0, step: null, prev: null, resolve: null };
+  claimSpeaker();
+  tick();
+  return lesson;
+}
+async function demo(i, me) {
+  for (let k = 0; k < song.lines[i].steps.length; k++) {
+    const s = song.lines[i].steps[k];
+    at(i, k);
+    s.cells.forEach((c, n) => play('song' + n, c.h, c.r, s.cells.length === 1));
+    await wait(60000 / tempo * s.beats * 0.85);
+    if (lesson !== me) return false;
+    hush();
+    await wait(60000 / tempo * s.beats * 0.15);
+    if (lesson !== me) return false;
+  }
+  return true;
+}
+const pitches = s => s.cells.map(c => midi(c.h, c.r));
+function waitFor(s, me) {
+  return new Promise(done => {
+    me.step = s;
+    me.since = 0;
+    me.armed = !(me.prev && pitches(me.prev).join() === pitches(s).join());
+    me.resolve = ok => { me.resolve = null; me.prev = s; done(ok); };
+  });
+}
+async function turn(i, me) {
+  for (let k = 0; k < song.lines[i].steps.length; k++) {
+    const s = song.lines[i].steps[k];
+    if (s.rest) continue;
+    at(i, k);
+    if (!await waitFor(s, me)) return false;
+  }
+  return true;
+}
+async function teach() {
+  if (!song || !song.lines.length) return;
+  if (lesson) { stopLesson(); say(''); return; }
+  const me = begin(), total = song.lines.length;
+  $('teach').setAttribute('aria-pressed', 'true');
+  for (let i = cursor.line; i < total; i++) {
+    say('line ' + (i + 1) + ' of ' + total + ': listen.');
+    if (!await demo(i, me)) return;
+    say('line ' + (i + 1) + ' of ' + total + ': your turn, it waits for each note.' + (mic ? '' : ' keys work; turn the mic on for your harp.'));
+    if (!await turn(i, me)) return;
+    song.lines[i].done = true;
+    renderSong();
+    await wait(400);
+    if (lesson !== me) return;
+  }
+  if (total > 1) {
+    say('every line passed. now the whole piece, without the demo.');
+    for (let i = 0; i < total; i++) if (!await turn(i, me)) return;
+    song.lines.forEach(l => { l.done = true; });
+  }
+  stopLesson();
+  renderSong();
+  say('that was the whole piece, start to finish.');
+}
+async function recital(which) {
+  if (!song || !song.lines.length) return;
+  const me = begin();
+  for (const i of which) if (!await demo(i, me)) return;
+  stopLesson();
+  say('');
+}
+/* your notes, from the keys or a finger */
+function played() {
+  if (!lesson || !lesson.resolve) return;
+  const held = [...voices].filter(([k]) => k[0] === 'k' || k[0] === 'p').map(([, v]) => v.midi);
+  const want = pitches(lesson.step);
+  if (want.filter(m => held.some(x => Math.abs(x - m) < 0.2)).length >= Math.min(want.length, 3)) lesson.resolve(true);
+}
+/* your notes, from the microphone */
+function hear(heard, now) {
+  if (!lesson || !lesson.resolve) return;
+  const want = pitches(lesson.step);
+  const near = tol => heard !== null && want.some(m => Math.abs(heard - m) <= tol);
+  if (!lesson.armed) {
+    /* the same note twice needs a new breath or tongue in between */
+    if (!near(0.5) || lastRms < lesson.peak * 0.55) { lesson.armed = true; lesson.peak = 0; }
+    return;
+  }
+  if (!near(0.25)) { lesson.since = 0; return; }
+  lesson.peak = Math.max(lesson.peak, lastRms);
+  if (!lesson.since) lesson.since = now;
+  else if (now - lesson.since >= 180) lesson.resolve(true);
+}
+function walk(code) {
+  if (!song || !song.lines.length) return;
+  stopLesson();
+  let { line, step } = cursor;
+  const last = song.lines.length - 1;
+  if (code === 'ArrowRight') step++;
+  if (code === 'ArrowLeft') step--;
+  if (code === 'ArrowDown') { line = Math.min(last, line + 1); step = 0; }
+  if (code === 'ArrowUp') { line = Math.max(0, line - 1); step = 0; }
+  if (step >= song.lines[line].steps.length) { if (line < last) { line++; step = 0; } else step--; }
+  if (step < 0) { if (line > 0) { line--; step = song.lines[line].steps.length - 1; } else step = 0; }
+  at(line, step);
+}
+
+function rebuild() {
+  stopLesson();
+  const { lines, bad } = parseSong(source.text, source.asNotes);
+  song = { lines };
+  cursor = { line: 0, step: 0 };
+  const notes = [];
+  if (bad.length) notes.push('left out, the harp cannot play it as written: ' + [...new Set(bad)].join(' ') + '.');
+  const tip = suggest(source.text, source.asNotes);
+  if (tip) notes.push(tip);
+  if (!lines.length) notes.push('nothing to play found. one phrase per line: tab, solfège or chords.');
+  $('songnote').textContent = notes.join(' ');
+  if (mode === 'songs' && lines.length) at(0, 0); else renderSong();
+}
+function fillPicker() {
+  const sel = $('saved');
+  sel.textContent = '';
+  const group = (label, names) => {
+    if (!names.length) return;
+    const g = document.createElement('optgroup');
+    g.label = label;
+    names.forEach(n => g.append(new Option(n, n)));
+    sel.append(g);
+  };
+  group('yours', Object.keys(library));
+  group('examples', Object.keys(EXAMPLES).filter(n => !library[n]));
+  sel.value = source.name;
+}
+function keepSongs() {
+  try { localStorage.setItem('nofnoa.songs', JSON.stringify({ library, current: source.name })); } catch (e) {}
+}
+function openPiece(piece) {
+  const p = library[piece] || { text: EXAMPLES[piece], asNotes: false };
+  source = { name: piece, text: p.text, asNotes: !!p.asNotes };
+  keepSongs();
+  rebuild();
+}
+function setTempo(v) {
+  tempo = Math.max(40, Math.min(160, v));
+  $('tempo').value = tempo;
+  $('bpm').textContent = tempo;
+  save();
+}
+function setMode(m) {
+  mode = m;
+  stopDrill();
+  stopLesson();
+  if (voices.has('drone')) toggleDrone();
+  $('m-bends').setAttribute('aria-pressed', m === 'bends');
+  $('m-songs').setAttribute('aria-pressed', m === 'songs');
+  $('songbox').hidden = $('songctl').hidden = m !== 'songs';
+  $('loop').hidden = m === 'songs';
+  document.body.classList.toggle('songs', m === 'songs');
+  document.querySelectorAll('.songsonly').forEach(e => { e.hidden = m !== 'songs'; });
+  document.querySelectorAll('.cell.cue').forEach(c => c.classList.remove('cue'));
+  say('');
+  if (m === 'songs' && song && song.lines.length) at(cursor.line, cursor.step);
+  save();
+  draw(performance.now());
+}
+function initSongs() {
+  try {
+    const d = JSON.parse(localStorage.getItem('nofnoa.songs'));
+    if (d) {
+      library = d.library || {};
+      if (d.current && (library[d.current] || EXAMPLES[d.current])) source.name = d.current;
+    }
+  } catch (e) {}
+  fillPicker();
+  openPiece(source.name);
+  setTempo(tempo);
+}
+
+$('m-bends').addEventListener('click', () => setMode('bends'));
+$('m-songs').addEventListener('click', () => setMode('songs'));
+$('teach').addEventListener('click', teach);
+$('hearline').addEventListener('click', () => recital([cursor.line]));
+$('hearall').addEventListener('click', () => recital(song.lines.map((_, i) => i)));
+$('tempo').addEventListener('input', e => setTempo(+e.target.value));
+$('tempo').addEventListener('change', e => e.target.blur());
+$('saved').addEventListener('change', e => { $('editor').hidden = true; openPiece(e.target.value); e.target.blur(); });
+$('asnotes').addEventListener('change', e => e.target.blur());
+$('edit').addEventListener('click', () => {
+  const box = $('editor');
+  box.hidden = !box.hidden;
+  if (box.hidden) return;
+  $('tab').value = library[source.name] ? source.text : '';
+  $('songname').value = library[source.name] ? source.name : '';
+  $('asnotes').checked = source.asNotes;
+  $('tab').focus();
+});
+$('load').addEventListener('click', () => {
+  const text = $('tab').value.trim();
+  if (!text) return;
+  const piece = $('songname').value.trim() || 'piece ' + (Object.keys(library).length + 1);
+  library[piece] = { text, asNotes: $('asnotes').checked };
+  source = { name: piece, text, asNotes: $('asnotes').checked };
+  keepSongs();
+  fillPicker();
+  $('editor').hidden = true;
+  rebuild();
+});
+
 const measureBar = () => document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
 addEventListener('resize', () => { measureBar(); draw(performance.now()); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(performance.now()));
 new MutationObserver(() => draw(performance.now())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 function save() {
-  try { localStorage.setItem('nofnoa', JSON.stringify({ harp, a4, target })); } catch (e) {}
+  try { localStorage.setItem('nofnoa', JSON.stringify({ harp, a4, target, mode, tempo })); } catch (e) {}
 }
 function restore(d) {
   if (!d) return;
@@ -778,17 +1281,21 @@ function restore(d) {
   const t = d.target;
   if (t && t.h >= 0 && t.h < 10 && t.r >= 0 && t.r <= maxRow(t.h)) target = { h: t.h, r: t.r };
   (d.made || []).forEach(i => made.add(i));
+  if (d.mode === 'songs' || d.mode === 'bends') mode = d.mode;
+  if (d.tempo >= 40 && d.tempo <= 160) tempo = d.tempo;
 }
 try { restore(JSON.parse(localStorage.getItem('nofnoa'))); } catch (e) {}
 function start(data) {
   restore(data);
   measureBar();
   paint();
-  draw(performance.now());
+  const wanted = mode;
+  initSongs();
+  setMode(wanted);
   setTimeout(focusHint, 400);
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ harp, a4, target, made: [...made] }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ harp, a4, target, mode, tempo, made: [...made] }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
 if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { layout = m; paint(); }).catch(() => {});
 if (document.fonts) document.fonts.ready.then(() => draw(performance.now()));

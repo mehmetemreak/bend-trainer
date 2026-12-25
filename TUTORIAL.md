@@ -35,4 +35,8 @@ Get a clean single note first. If two holes sound, the bend will not come.
 
 Play the bottom octave with both missing notes bent in: `1 −1 2 −2″ −2 −3″ −3 4`. A minus means draw and ″ means a whole-step bend. You win when all eight sound clean in one run.
 
+## Then, songs
+
+Switch to **songs**. Start with Ode to Joy, which needs no bends. Try the blues warm-up once you have passed Act 4.
+
 Other harp keys use the same holes and moves; only the note names change. On a Turkish Q keyboard, `[` and `]` are the `ğ` and `ü` keys, `;` is `ş`, and `/` is the full-stop key.
